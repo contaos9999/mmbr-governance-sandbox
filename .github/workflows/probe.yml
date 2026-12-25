@@ -1,0 +1,38 @@
+name: Probe
+run-name: probe ${{ inputs.nonce }}
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        required: true
+        type: choice
+        options: [info, approve, check, merge, deletions, deletions_public]
+      number:
+        required: false
+        type: string
+      nonce:
+        required: true
+        type: string
+permissions:
+  contents: read
+  issues: write
+  actions: read
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: ai-review-gate
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          MMB_GATE_APP_ID: ${{ vars.MMB_GATE_APP_ID }}
+          MMB_GATE_APP_KEY: ${{ secrets.MMB_GATE_APP_KEY }}
+          ACTION: ${{ inputs.action }}
+          NUMBER: ${{ inputs.number }}
+          NONCE: ${{ inputs.nonce }}
+        run: python3 -I scripts/probe.py

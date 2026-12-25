@@ -1,0 +1,26 @@
+name: Gate tests
+run-name: gate-tests ${{ inputs.commit }}
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  gate-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+      - name: Sandbox test
+        run: git rev-parse HEAD > result.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sandbox-result
+          path: result.txt
+          if-no-files-found: error

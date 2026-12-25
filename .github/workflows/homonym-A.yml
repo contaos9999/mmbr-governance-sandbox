@@ -1,0 +1,17 @@
+name: Homonym A
+on:
+  pull_request:
+    branches: [probe/base]
+permissions:
+  contents: read
+jobs:
+  homonym:
+    name: mmbr-probe
+    if: startsWith(github.head_ref, 'probe/run') 
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: test "$(cat probe.txt)" = pass

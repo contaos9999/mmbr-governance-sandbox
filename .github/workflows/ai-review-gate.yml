@@ -1,0 +1,66 @@
+name: AI review gate
+run-name: gate pr=${{ inputs.pr }} ${{ inputs.nonce }}
+
+# Runs from the default branch only. Create the environment ai-review-gate, restricted to
+# main, BEFORE storing the application key in it.
+on:
+  issue_comment:
+    types: [created, edited, deleted]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request to integrate
+        required: true
+        type: number
+      nonce:
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  actions: read
+
+jobs:
+  record:
+    if: (github.event_name == 'issue_comment' && github.event.issue.number == 2 && github.event.comment.user.id == 351214136)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: ai-review-gate
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          MMB_GATE_APP_ID: ${{ vars.MMB_GATE_APP_ID }}
+          MMB_GATE_APP_KEY: ${{ secrets.MMB_GATE_APP_KEY }}
+        run: python3 -I scripts/ai_review_gate.py record
+  integrate:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: ai-review-gate
+    concurrency:
+      group: ai-review-integrate
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          MMB_GATE_APP_ID: ${{ vars.MMB_GATE_APP_ID }}
+          MMB_GATE_APP_KEY: ${{ secrets.MMB_GATE_APP_KEY }}
+          MMB_PRIVATE_MEDIA_PRODUCER_PEM: ${{ vars.MMB_PRIVATE_MEDIA_PRODUCER_PEM }}
+          MMB_OWNER_KEY_SHA256: ${{ vars.MMB_SANDBOX_KEY_SHA256 }}  # throwaway key, sandbox only
+          PR: ${{ inputs.pr }}
+        run: |
+          set -o pipefail
+          python3 -I scripts/ai_review_gate.py integrate --pr "$PR" 2>&1 | tee "$RUNNER_TEMP/gate.log" || {
+            echo "::error title=MMBR_GATE::$(grep -E '^[A-Za-z_.]*(Error|Exception): ' "$RUNNER_TEMP/gate.log" | tail -1)"
+            exit 1
+          }

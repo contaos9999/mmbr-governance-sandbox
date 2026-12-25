@@ -1,0 +1,16 @@
+name: Environment probe
+# Negative test: this job must be refused by the environment. It never prints a value.
+on:
+  push:
+    branches: [probe/environment]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    environment: ai-review-gate
+    steps:
+      - env:
+          STATE: ${{ secrets.MMB_GATE_APP_KEY != '' && 'PRESENT' || 'ABSENT' }}
+        run: echo "environment accepted another branch; key $STATE"

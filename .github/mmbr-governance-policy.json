@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "active": true,
+  "lifetime_seconds": 259200,
+  "ordinary_paths": [
+    "app/src/main/res/(drawable|layout|values|mipmap|anim|color)[^/]*/.+\\.(xml|png|webp)",
+    "docs/(?!ci/|mmbr-kit/|governance)[^/]+\\.md"
+  ],
+  "sensitive_name": "(?i)(sign|crypt|secur|verif|receipt|auth|token|permission|trust|key|vault|pin|credential|backup|res/xml/)",
+  "security_paths": [
+    "app/src/main/(java|kotlin)/.+\\.(java|kt)"
+  ],
+  "ledger_anchor": "6a85d93ca97473540c6c6519627dcfe845a106d6b967e6378534629d87073ba3",
+  "baseline": "2026-12-25T00:00:00Z",
+  "execution": {
+    "workflow": ".github/workflows/gate-tests.yml",
+    "jobs": {
+      "gate-tests": {
+        "steps": [
+          "Sandbox test"
+        ],
+        "artifacts": [
+          "sandbox-result"
+        ]
+      }
+    }
+  },
+  "material": {
+    "workflow": ".github/workflows/android.yml",
+    "jobs": {
+      "build": {
+        "steps": [
+          "Sandbox receipt"
+        ],
+        "artifacts": [
+          "sandbox-receipt"
+        ]
+      }
+    }
+  },
+  "nonmaterial_paths": [
+    "AGENTS\\.md",
+    "docs/(?!MATRIZES)[^/]+\\.md",
+    "docs/(ci|mmbr-kit)/.+\\.md",
+    "\\.github/(copilot-instructions\\.md|mmbr-governance-policy\\.json)",
+    "\\.github/(agents|skills)/.+\\.md",
+    "\\.github/workflows/(ai-review-gate|gate-tests)\\.yml",
+    "scripts/(verify_ai_review|verdict_ledger|governance_evidence|ai_review_gate|verify_lab_before_signing|mutate_governance|test_governance_matrix|ci_private_media_equivalence|test_ci_private_media_equivalence|governance_ruleset)\\.py"
+  ]
+}
